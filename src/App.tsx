@@ -19,6 +19,7 @@ import {
 import { useTrials, toStairs } from './lib/useTrials';
 import { useSanmon } from './lib/useSanmon';
 import { useClosedApps } from './lib/useClosedApps';
+import { useRegisteredApps } from './lib/useRegisteredApps';
 import { Join } from './components/Join';
 import { Hub, type HubTab } from './components/Hub';
 import { SanmonTab } from './components/SanmonTab';
@@ -61,7 +62,9 @@ export default function App() {
   // 先生がまだ開いていない単元（PRISM の SOL タブ）は、ふくしゅうに出さない・単元の一覧では 🔒
   const closedApps = useClosedApps(student?.studentId ?? null);
   const due = useMemo(() => toDueItems((rows ?? []).filter((r) => !closedApps.has(r.app_id))), [rows, closedApps]);
-  const units = useMemo(() => toUnitProgress(rows ?? [], grade), [rows, grade]);
+  // kit のカタログに まだ載っていない単元は、サーバの apps 表から補う（kit の版が古くても、先生が開いた単元が出る）
+  const registeredApps = useRegisteredApps();
+  const units = useMemo(() => toUnitProgress(rows ?? [], grade, Date.now(), registeredApps), [rows, grade, registeredApps]);
   const effort = useMemo(() => toEffort(activity.rows), [activity.rows]);
   const strengths = useMemo(() => toStrengths(rows ?? []), [rows]);
   const next = useMemo(() => toNextSteps(rows ?? []), [rows]);

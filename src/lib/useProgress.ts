@@ -100,14 +100,18 @@ export function interleaveBySubject<T extends { subject: string }>(items: readon
   return out;
 }
 
-/** 単元ごとにまとめる。まだ手をつけていない単元も 0 として並べる。 */
-export function toUnitProgress(rows: readonly MySkillRow[], grade: number, now = Date.now()): UnitProgress[] {
+/**
+ * 単元ごとにまとめる。まだ手をつけていない単元も 0 として並べる。
+ * extra: kit のカタログに まだ載っていない単元（サーバの apps 表から補う。useRegisteredApps）。カタログにあるものは カタログを使う。
+ */
+export function toUnitProgress(rows: readonly MySkillRow[], grade: number, now = Date.now(), extra: readonly AppCatalog[] = []): UnitProgress[] {
   const byApp = new Map<string, MySkillRow[]>();
   for (const r of rows) {
     if (!byApp.has(r.app_id)) byApp.set(r.app_id, []);
     byApp.get(r.app_id)!.push(r);
   }
-  return Object.values(CATALOGS)
+  const known = new Set(Object.keys(CATALOGS));
+  return [...Object.values(CATALOGS), ...extra.filter((a) => !known.has(a.app_id))]
     // SANMON（subject「ゲーム」）は単元ではないので、ここには並べない（ホームの上に専用の入口がある）
     .filter((a) => a.grade === grade && a.subject !== 'ゲーム' && onSol(a.app_id))
     .map((app) => {
