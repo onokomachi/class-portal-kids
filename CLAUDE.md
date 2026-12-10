@@ -14,10 +14,12 @@
 - テストの × の問題には「アプリで『項目名』を れんしゅう」ボタン（アプリを開く。項目をじかに開く仕組みはまだ無いので項目名を出す）。
 - **SANMON のスタミナは2しゅるい**（2026-11-09）：町のスタミナ（小4算数の単元アプリの正解・本番テストの点数ぶん・実力の階段でのぼった段ぶん・その町のぼうけんだけ・50まで。くわしい数は SANMON の CLAUDE.md と `2026-11-10-sanmon-balance.sql`）と共通スタミナ（がんばりボーナス＝はじめての段・熟達・100まで）。国語・英語・5〜6年はスタミナにならない（2026-11-10 23:15〜）。アプリの無い町（大きい数・折れ線グラフ・角）は SANMON の れんしゅう・ふくしゅうの正解でその町にたまる（2026-11-11〜）。SANMON のぼうけんの町の「スタミナ道場」で解いた分も、単元アプリで解いたのと同じ記録として数える（2026-11-20〜）。SANMON タブのメーターは共通（kit の `SanmonStatus.stamina`）。**町のスタミナも SANMON タブに出す**（`SanmonSection` の「町の スタミナ」。多い順・0は出さない。2026-11-11。前は共通だけで、アプリの正解が見えず「増えていない」ように見えた）。町ごとの数は `towns`（kit 0699225 以降）。説明文は `SanmonTab.tsx`。
 - **先生がまだ開いていない単元**（PRISM の SOL タブで学級ごと。kit の `fetchClosedApps`＝サーバの `my_closed_apps`）は「たんげんを えらぶ」の下に 🔒（押せない）、ふくしゅうにも出さない（`lib/useClosedApps.ts`）。アプリの中でも kit の JoinGate が止める。
+  **読めないときは閉じる**（2026-12-10。kit の openCache）：kit が きょう読めた一覧を使い、無ければ どの単元も 🔒 にして「つうしんが うまく いかないよ」を出し、間をのばしながら 自動でやり直す（`useClosedAppsState`）。「読めなければ開く」に戻さない。
 - **ログイン必須**（2026-11-07。PRISM の管理タブのスイッチ＝`portal_settings.require_join`。kit の `loadPortalConfig`・`usePortalConfig`）：入っているときは名乗りの画面に「あとで入れる」を出さず、名乗るまでホームに進めない（`App.tsx` の `mustJoin`）。体験の入口（`#trial`）は名乗りなしのまま。
 - **体験の入口**（2026-11-07。`components/TrialHub.tsx`）：`https://class-portal-kids.vercel.app/#trial`。名乗りは聞かず、PRISM の管理タブで「体験に出す」にしたアプリ（サーバの `trial_apps`）を学年ごとに並べ、`#trial` 付きで開く。
   並びはサーバの `trial_apps`（SANMON → 学年 → 算数・国語・外国語活動 → 年間の順＝`apps.year_order`。2026-11-08）。SANMON だけはいちばん上に、SANMON タブと同じ緑と金の大きなカード（`.theme-sanmon`）で出す。
   体験中のタブは kit の `isTrial()`（タブの中だけ覚える）。「たいけんを おわる」で ふつうの SOL にもどる。
+  **学級コードで名乗った端末（SOL の origin に名乗りがある）では体験の入口を開けない**（2026-12-10。体験の URL からログインをやり直して鍵・記録を回避する子がいたため。kit の `isTrial()` が false・`trialBlockedByStudent()` が true →`components/TrialBlocked.tsx` が「この たんまつでは たいけんは つかえないよ」と「じぶんの SOL に もどる」だけを出す）。名乗っていない端末（先生・説明会）は今までどおり。
 - **背景の動画**（2026-11-07。`components/SolBackground.tsx`）：ロゴの輪が回る動画（音なし・約1.0MB。`videos/sol/bg4.*`。中央を切り出して大きく、前→逆の「振り子」の19秒ループ。折り返しで速さがゼロまで落ちてから逆に加速し、そこで少し明るく息をする。クロスフェード版・単純な往復版は、折り返しの切り替わりが目立つため やめた。作り方：元の8秒をコマの混ぜ合わせで時間をなめらかに進める）を、全画面の後ろの中央に（ロゴを切らない）。`mix-blend-mode: screen` で黒地は消えて今の背景に重なる。
   動画は共通の置き場 `learning-media`（`videos/sol/`。`src/lib/media.ts`）。SOL の `public/` に入れない（直すたびに保存されて Vercel の容量を使う）。置き場のファイルは上書きしない（変えるときは新しい名前で足す）。
   「動きを減らす」・データ節約のときは先頭の1枚だけ。読めないときは何も出さない。SANMON タブの中は出さない（`Hub` が body に `in-sanmon` を付ける）。
@@ -29,12 +31,13 @@
   ホームと体験の入口の上の帯は `.sol-header`（すりガラス＋光のふち）。
 - **CAT-WARS（`catwars`・教科「ゲーム」）の入口は SANMON タブと体験の入口だけ**（2026-11-16 CW-5c。先生が決めた「SOL に入り口を出すが、閉じておく、PRISM で管理」）：
   SANMON タブの SANMON の入口の下に `components/CatwarsCard.tsx`（スタミナが共通のため）。開け閉めは鍵 `catwars`（kit の `fetchSanmonModes`・`modeLockMessage`。`lib/useCatwars.ts`。タブを開いたとき・SOL にもどったときに読む）。
-  **閉じているときも見せる**（🔒。押すと わけ：先生が まだ／授業の時間／番号ごとの停止は「せんせいと おはなししてね」）。開いていれば名乗り（`#c=&n=`）を付けて開く。名乗っていない子は おためしで開く。読めないときは開く（CAT-WARS の関門が止める）。
+  **閉じているときも見せる**（🔒。押すと わけ：先生が まだ／授業の時間／番号ごとの停止は「せんせいと おはなししてね」）。開いていれば名乗り（`#c=&n=`）を付けて開く。名乗っていない子は おためしで開く。読めないときは kit が きょう読めた結果を使い、無ければ閉じる（🔒「つうしんが うまく いかないよ」。2026-12-10）。
   体験の入口は サーバの `trial_apps` が返したとき（PRISM で「体験に出す」）だけ、SANMON のカードの下に。**じぶんの きろく・ふくしゅう・単元の一覧には出さない**（`lib/solApps.ts` の `onSol`）。
 - きょうの ふくしゅう は、サーバの次の日（間をあけて繰り返す）で選び、教科を交互にまぜて並べる（`toDueItems`・`interleaveBySubject`）。はじめの3つを先に出す。
 
 ## 確かめ方
 - `npm run check`（型チェック・ビルド・このアプリの自動チェック・学級ポータルのルール点検）
+- 通信障害・体験の入口の通しの確かめ: `VITE_SUPABASE_URL=https://fake.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=pk npm run dev` のあと `node scripts/e2e/failclosed.mjs`（Playwright。サーバは route でまねる。写真は `docs/shots/failclosed-*.png`）
 - 共通ファイルを kit の版にそろえる: `npx learning-app-kit-platform fix`
 
 <!-- platform:begin（learning-app-kit が配る。手で書きかえない。直すときは kit の platform/CLAUDE.common.md） -->

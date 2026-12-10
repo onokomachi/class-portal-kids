@@ -4,7 +4,9 @@
  * - 開け閉めは SANMON と同じしくみの鍵 `catwars`（先生が PRISM の SANMON タブで学級ごとに開ける。**はじめは閉じている**）。
  *   平日モード（授業の時間）・番号ごとの停止も効く。判定は kit の isModeOpen／modeLockMessage（サーバの sanmon_modes が返した値）。
  * - 読むのは SANMON タブを開いたとき と、SOL に もどってきたとき（タブが見えるようになったとき）だけ（通信を増やしすぎない）。
- * - 読めないとき（通信が切れた）は 押せる形にして CAT-WARS に まかせる（CAT-WARS の出撃の関門が 同じ鍵で止める）。
+ * - 読めないとき（通信が切れた）は、kit が きょう読めた結果を使い、無ければ ゲームのモードをぜんぶ閉じて返す（2026-12-10。`_unavailable`。
+ *   `modeLockMessage` が「つうしんが うまく いかないよ。すこし まってね」を返すので、🔒 と わけで出る）。
+ *   'offline' になるのは 名乗っていない子（おためし）か 接続先が無いときだけ（今までどおり 押せる形にして CAT-WARS に まかせる）。
  */
 import { useCallback, useEffect, useState } from 'react';
 import { CATALOGS } from 'learning-app-kit/catalog';
