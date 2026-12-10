@@ -28,6 +28,10 @@ interface Props {
   units: UnitProgress[];
   /** 先生がまだ開いていない単元（PRISM の SOL タブ・学級ごと）。🔒 で出して押せなくする */
   closedApps?: ReadonlySet<string>;
+  /** 開け閉めが読めず、きょうの覚えも無い（どの単元も 🔒 にして、「つうしんが うまく いかないよ」を出す。2026-12-10） */
+  accessUnavailable?: boolean;
+  /** 「もういちど ためす」 */
+  onRetryAccess?: () => void;
   loading: boolean;
   onReload: () => void;
   onJoin: () => void;
@@ -43,7 +47,7 @@ interface Props {
 
 export type HubTab = 'home' | 'sanmon' | 'mine';
 
-export function Hub({ student, due, units, closedApps = new Set<string>(), loading, onReload, onJoin, onChangeStudent, tab, onTab, mine, sanmon }: Props) {
+export function Hub({ student, due, units, closedApps = new Set<string>(), accessUnavailable = false, onRetryAccess, loading, onReload, onJoin, onChangeStudent, tab, onTab, mine, sanmon }: Props) {
   const [moreDue, setMoreDue] = useState(false);
   // SANMON タブの中は緑と金の別の世界なので、背景の動画（SolBackground）は出さない（index.css の .in-sanmon .sol-bg）
   useEffect(() => {
@@ -136,6 +140,18 @@ export function Hub({ student, due, units, closedApps = new Set<string>(), loadi
           {/* 単元をえらぶ */}
           <section>
             <CardTitle note="やった ぶんだけ ⭐が ふえるよ">たんげんを えらぶ</CardTitle>
+            {accessUnavailable && (
+              <div role="status" data-testid="access-unavailable" className="mb-3 rounded-2xl px-4 py-3 bg-amber-50 ring-1 ring-amber-200 flex items-center gap-3">
+                <p className="flex-1 text-sm font-black text-amber-800 leading-relaxed">
+                  つうしんが うまく いかないよ。すこし まってね。
+                  <span className="block text-xs font-bold text-amber-700/80">つながったら じどうで ひらくよ</span>
+                </p>
+                {onRetryAccess && (
+                  <button type="button" onClick={onRetryAccess}
+                    className="tap shrink-0 rounded-xl bg-amber-500 text-white px-3 py-2 text-xs font-black">もういちど</button>
+                )}
+              </div>
+            )}
             <div className="grid gap-2">
               {/* 一度でもやった単元を上に。つづきから やりたい子が、いちばん先に見つけられる。先生がまだ開いていない単元は いちばん下に 🔒 */}
               {[...units].sort((a, b) => Number(closedApps.has(a.app.app_id)) - Number(closedApps.has(b.app.app_id))
@@ -145,7 +161,7 @@ export function Hub({ student, due, units, closedApps = new Set<string>(), loadi
                   <SubjectTag subject={u.app.subject} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-black text-ink text-sm truncate">{u.app.title}</span>
-                    <span className="block text-xs text-mute mt-0.5">せんせいが ひらいたら できるよ</span>
+                    <span className="block text-xs text-mute mt-0.5">{accessUnavailable ? 'つながったら できるよ' : 'せんせいが ひらいたら できるよ'}</span>
                   </span>
                   <Lock size={18} className="shrink-0 text-slate-400" />
                 </div>

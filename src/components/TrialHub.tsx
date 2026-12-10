@@ -11,7 +11,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Sparkles, Swords } from 'lucide-react';
-import { fetchTrialApps, buildTrialUrl, endTrial, type TrialAppEntry } from 'learning-app-kit/sync';
+import { fetchTrialApps, buildTrialUrl, endTrial, retryDelayMs, type TrialAppEntry } from 'learning-app-kit/sync';
 import { portalConfig } from '../lib/portal';
 import { onSol } from '../lib/solApps';
 import { CardTitle, SubjectTag } from './kidsUi';
@@ -20,13 +20,21 @@ export function TrialHub() {
   const [apps, setApps] = useState<TrialAppEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // 読めなかったら（きょう読めた一覧も無い）、間をのばしながら 自動でやり直す（5秒→10秒…最大2分。kit の retryDelayMs）
   useEffect(() => {
     let alive = true;
-    void fetchTrialApps(portalConfig).then((r) => {
-      if (!alive) return;
-      if (r) setApps(r); else setFailed(true);
-    });
-    return () => { alive = false; };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let n = 0;
+    const load = () => {
+      void fetchTrialApps(portalConfig).then((r) => {
+        if (!alive) return;
+        if (r) { setApps(r); setFailed(false); return; }
+        setFailed(true);
+        timer = setTimeout(load, retryDelayMs(++n));
+      });
+    };
+    load();
+    return () => { alive = false; if (timer) clearTimeout(timer); };
   }, []);
 
   const sanmon = apps?.find((a) => a.appId === 'sanmon') ?? null;
@@ -69,7 +77,7 @@ export function TrialHub() {
         </section>
 
         {!apps && !failed && <div className="py-10 grid place-items-center"><Loader2 className="animate-spin text-mute" /></div>}
-        {failed && <p className="text-sm text-rose-600 text-center">よみこめませんでした。すこし たってから もういちど ひらいてね。</p>}
+        {failed && <p role="status" data-testid="trial-failed" className="text-sm text-rose-600 text-center">つうしんが うまく いかないよ。すこし まってね。つながったら じどうで ひらくよ。</p>}
         {apps && apps.length === 0 && <p className="text-sm text-mute text-center">いまは たいけんできる アプリが ないよ。</p>}
 
         {sanmon && (

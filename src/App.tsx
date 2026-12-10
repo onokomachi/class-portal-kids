@@ -18,7 +18,7 @@ import {
 } from './lib/useMine';
 import { useTrials, toStairs } from './lib/useTrials';
 import { useSanmon } from './lib/useSanmon';
-import { useClosedApps } from './lib/useClosedApps';
+import { useClosedAppsState } from './lib/useClosedApps';
 import { useRegisteredApps } from './lib/useRegisteredApps';
 import { Join } from './components/Join';
 import { Hub, type HubTab } from './components/Hub';
@@ -60,7 +60,7 @@ export default function App() {
   const { rows, loading, reload } = useProgress(student?.studentId ?? null);
   const activity = useActivity(student?.studentId ?? null);
   // 先生がまだ開いていない単元（PRISM の SOL タブ）は、ふくしゅうに出さない・単元の一覧では 🔒
-  const closedApps = useClosedApps(student?.studentId ?? null);
+  const { closed: closedApps, unavailable: accessUnavailable, retry: retryAccess } = useClosedAppsState(student?.studentId ?? null);
   const due = useMemo(() => toDueItems((rows ?? []).filter((r) => !closedApps.has(r.app_id))), [rows, closedApps]);
   // kit のカタログに まだ載っていない単元は、サーバの apps 表から補う（kit の版が古くても、先生が開いた単元が出る）
   const registeredApps = useRegisteredApps();
@@ -123,6 +123,8 @@ export default function App() {
         due={due}
         units={units}
         closedApps={closedApps}
+        accessUnavailable={accessUnavailable}
+        onRetryAccess={retryAccess}
         loading={loading || activity.loading}
         onReload={() => { void reload(); void activity.reload(); void totals.reload(); void testRows.reload(); void trialRows.reload(); void sanmon.reload(); }}
         sanmon={grade === 4
