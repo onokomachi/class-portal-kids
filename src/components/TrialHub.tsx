@@ -8,6 +8,8 @@
  * SANMON だけは いちばん上に、SANMON タブと同じ 緑と金の大きなカードで出す（2026-11-08 先生と決めた）。
  * CAT-WARS は、先生が PRISM の管理タブで「体験に出す」にしたとき（サーバの trial_apps が返したとき）だけ、SANMON のカードの下に
  * 同じ緑と金のカードで出す（2026-11-16 CW-5c。学年の並びには入れない。lib/solApps.ts）。
+ * ムシカードバトル（teamcard）も、サーバの trial_apps が返したときだけ、CAT-WARS のカードの下に
+ * 虫と森の 黄緑と琥珀のカードで出す（2026-12-12 先生の依頼。学年の並びには入れない。絵は作らず絵文字と CSS）。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Sparkles, Swords } from 'lucide-react';
@@ -39,11 +41,12 @@ export function TrialHub() {
 
   const sanmon = apps?.find((a) => a.appId === 'sanmon') ?? null;
   const catwars = apps?.find((a) => a.appId === 'catwars') ?? null;
+  const teamcard = apps?.find((a) => a.appId === 'teamcard') ?? null;
   const byGrade = useMemo(() => {
     const m = new Map<number, TrialAppEntry[]>();
     for (const a of apps ?? []) {
-      // SANMON と CAT-WARS は 上の大きなカードで出す。ほかの「SOL に出さない」アプリは 体験の入口にも出さない（lib/solApps.ts）
-      if (a.appId === 'sanmon' || a.appId === 'catwars' || !onSol(a.appId)) continue;
+      // SANMON・CAT-WARS・ムシカードバトルは 上の大きなカードで出す。ほかの「SOL に出さない」アプリは 体験の入口にも出さない（lib/solApps.ts）
+      if (a.appId === 'sanmon' || a.appId === 'catwars' || a.appId === 'teamcard' || !onSol(a.appId)) continue;
       const g = a.grade ?? 0;
       m.set(g, [...(m.get(g) ?? []), a]);
     }
@@ -114,6 +117,30 @@ export function TrialHub() {
                 問題を といて ネコ軍団を 出そう。基地を きずいて、てきの 基地を せめるよ。
               </p>
               <span className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 font-black text-base bg-gradient-to-r from-sky-400 to-amber-400 text-black shadow-[0_0_20px_rgba(56,189,248,0.45)]">
+                <span className="whitespace-nowrap">たいけんする</span> <ChevronRight size={20} />
+              </span>
+            </a>
+          </div>
+        )}
+
+        {teamcard && (
+          <div className="theme-teamcard">
+            <a href={buildTrialUrl(teamcard.url)} data-testid="trial-teamcard"
+              className="tap block hud rounded-3xl p-5 relative overflow-hidden" aria-label="ムシカードバトル を たいけんする">
+              <div className="absolute -right-10 -top-12 w-52 h-52 rounded-full bg-lime-400/20 blur-3xl pointer-events-none" />
+              <div className="absolute -left-10 -bottom-14 w-44 h-44 rounded-full bg-amber-500/20 blur-3xl pointer-events-none" />
+              <div className="flex items-center gap-3">
+                <span className="teamcard-bug shrink-0" aria-hidden>🪲</span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-black tracking-[0.3em] text-lime-300/80">GAME ・ 4ねん さんすう</p>
+                  <p className="teamcard-word text-2xl sm:text-4xl font-black leading-tight">ムシカードバトル</p>
+                </div>
+              </div>
+              <p className="text-xs text-lime-100/80 mt-2 leading-relaxed">
+                むしを あつめて カードで たたかおう。もんだいを とくと カードの ちからが でるよ。
+              </p>
+              <p className="mt-2 text-lg tracking-[0.5em] opacity-80" aria-hidden>🌲🦋🐞🪲🌲</p>
+              <span className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 font-black text-base bg-gradient-to-r from-lime-400 to-amber-400 text-black shadow-[0_0_20px_rgba(163,230,53,0.45)]">
                 <span className="whitespace-nowrap">たいけんする</span> <ChevronRight size={20} />
               </span>
             </a>
