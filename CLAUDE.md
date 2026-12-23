@@ -32,6 +32,7 @@
   ホームと体験の入口の上の帯は `.sol-header`（すりガラス＋光のふち）。
 - **CAT-WARS（`catwars`・教科「ゲーム」）の入口は SANMON タブと体験の入口だけ**（2026-11-16 CW-5c。先生が決めた「SOL に入り口を出すが、閉じておく、PRISM で管理」）：
   SANMON タブの SANMON の入口の下に `components/CatwarsCard.tsx`（スタミナが共通のため）。開け閉めは鍵 `catwars`（kit の `fetchSanmonModes`・`modeLockMessage`。`lib/useCatwars.ts`。タブを開いたとき・SOL にもどったときに読む）。
+  開け閉めは PRISM の CAT-WARS タブ（2026-12-23〜。平日モード `_catwars_hours`・番号の停止 `_catwars_student_lock` は SANMON と別。カードが見るのは全体の鍵だけ）。
   **閉じているときも見せる**（🔒。押すと わけ：先生が まだ／授業の時間／番号ごとの停止は「せんせいと おはなししてね」）。開いていれば名乗り（`#c=&n=`）を付けて開く。名乗っていない子は おためしで開く。読めないときは kit が きょう読めた結果を使い、無ければ閉じる（🔒「つうしんが うまく いかないよ」。2026-12-10）。
   体験の入口は サーバの `trial_apps` が返したとき（PRISM で「体験に出す」）だけ、SANMON のカードの下に。**じぶんの きろく・ふくしゅう・単元の一覧には出さない**（`lib/solApps.ts` の `onSol`）。
 - きょうの ふくしゅう は、サーバの次の日（間をあけて繰り返す）で選び、教科を交互にまぜて並べる（`toDueItems`・`interleaveBySubject`）。はじめの3つを先に出す。
@@ -51,6 +52,7 @@
   `class-portal-teacher`（PRISM・先生用）／`class-portal-kids`（子ども用ハブ）／Supabase `gakkyu-portal`／
   `onokomachi-master-DB`（知識集）。
 - **始めと終わり**: 作業の前に kb スキルで関係する知見を引く。直したこと・分かったことは最後に kb save で残す。
+- **作業の分けかた**: 計画・点検・判断・PR とマージは Opus、実装は Sonnet（effort high）のサブエージェント、読むだけの調査・要約・機械的な作業は Haiku に分ける（kb の `decisions/three-model-orchestration-opus-sonnet-haiku.md`）。
 - **共通ファイルは、このリポジトリで直さない。** どれが共通ファイルかは `npm run platform` が教える。
   直すときは learning-app-kit の `platform/families/<種類>/files/` を直して kit の版を上げ、
   各アプリで kit を上げてから `npx learning-app-kit-platform fix` で配る（1つのアプリだけ直すと、直しが届かない）。
@@ -58,6 +60,8 @@
   前に何かを足さない。問題・レベルを足したり名前を変えたりしたら、カタログを作り直して kit に入れる（portal-connect スキル）。
 - **送る記録の形・データベースの表・PRISM の画面に関わる変更**は、関係するリポジトリを全部つないだセッションで行う。
   単体のセッションで気づいたら、直さずに PR とユーザーへの報告に「全体セッションで直すこと」として書く。
+- **1人ぶんの記録（`learning_event`）を毎回ぜんぶ読む作りにしない。** 集計ずみの表（`learning_daily`・`skill_state` など）か、保存した結果を読む。
+  サーバの関数・view・アプリを足したら、1人ぶんを読む量を測る（portal-connect スキルの Step 5）。読みすぎるとメモリ不足で全アプリが止まる（kb の `bugs/supabase-free-tier-memory-thrash-scattered-rows.md`）。
 - **kit はコミットのSHAで固定している。** 上げるときは `npx learning-app-kit-platform update` → `npm run check`。
 - **新しいアプリは、作りはじめに `npx learning-app-kit-platform init <種類>`**（math / kokugo / portal / standalone）。
   CLAUDE.md・共通ファイル・CI・build 前の点検がそろう。そのあと CLAUDE.md の上の段にアプリだけのことを書く。

@@ -1,7 +1,7 @@
 /**
  * CAT-WARS（小4算数のごほうびゲーム）の入口のための 開け閉め（2026-11-16 CW-5c）。
  *
- * - 開け閉めは SANMON と同じしくみの鍵 `catwars`（先生が PRISM の SANMON タブで学級ごとに開ける。**はじめは閉じている**）。
+ * - 開け閉めは SANMON と同じしくみの鍵 `catwars`（先生が PRISM の CAT-WARS タブで学級ごとに開ける。**はじめは閉じている**）。
  *   平日モード（授業の時間）・番号ごとの停止も効く。判定は kit の isModeOpen／modeLockMessage（サーバの sanmon_modes が返した値）。
  * - 読むのは SANMON タブを開いたとき と、SOL に もどってきたとき（タブが見えるようになったとき）だけ（通信を増やしすぎない）。
  * - 読めないとき（通信が切れた）は、kit が きょう読めた結果を使い、無ければ ゲームのモードをぜんぶ閉じて返す（2026-12-10。`_unavailable`。
@@ -16,7 +16,7 @@ import { portalConfig } from './portal';
 /** CAT-WARS のアドレス（kit のカタログ catwars の url＝apps.url。古い kit では url が無いので 同じ値を書いておく） */
 export const CATWARS_URL = (CATALOGS.catwars as { url?: string } | undefined)?.url ?? 'https://battlemath04catwars.vercel.app';
 
-/** 番号ごとの停止（PRISM で先生が番号を押す。サーバの sanmon_modes が _student_lock を付ける）の文。理由は出さない（SANMON・CAT-WARS と同じ） */
+/** 番号ごとの停止（PRISM で先生が番号を押す。サーバの sanmon_modes が _catwars_student_lock を付ける）の文。理由は出さない（SANMON・CAT-WARS と同じ） */
 export const STUDENT_LOCK_MESSAGE = 'せんせいと おはなししてね';
 
 /**
@@ -26,7 +26,8 @@ export const STUDENT_LOCK_MESSAGE = 'せんせいと おはなししてね';
 export function catwarsLock(modes: SanmonModes | null | undefined): string | null {
   const msg = modeLockMessage(modes, 'catwars');
   if (!msg) return null;
-  if ((modes as (SanmonModes & { _student_lock?: boolean }) | null | undefined)?._student_lock === true) return STUDENT_LOCK_MESSAGE;
+  // 2026-12-23〜 CAT-WARS の停止は _catwars_student_lock（SANMON とは別）。むかしの形（cw_* が無い＝きょうの覚え）だけ _student_lock も見る
+  if (modes?._catwars_student_lock === true || (modes?._student_lock === true && modes.cw_chapter === undefined)) return STUDENT_LOCK_MESSAGE;
   return msg;
 }
 
