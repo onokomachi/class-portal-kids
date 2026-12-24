@@ -13,7 +13,7 @@
     "prebuild": "npm run platform"
   },
   "dependencies": {
-    "learning-app-kit": "https://github.com/onokomachi/learning-app-kit/archive/cf9939c7f01a660a7079bdbe990117b31422ec62.tar.gz",
+    "learning-app-kit": "https://github.com/onokomachi/learning-app-kit/archive/c0a1b8b14be8acbae856557e8bb1eb6d36000ed4.tar.gz",
     "lucide-react": "^0.546.0",
     "react": "^19.0.1",
     "react-dom": "^19.0.1"
