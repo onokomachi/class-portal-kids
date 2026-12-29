@@ -35,11 +35,15 @@
   開け閉めは PRISM の CAT-WARS タブ（2026-12-23〜。平日モード `_catwars_hours`・番号の停止 `_catwars_student_lock` は SANMON と別。カードが見るのは全体の鍵だけ）。
   **閉じているときも見せる**（🔒。押すと わけ：先生が まだ／授業の時間／番号ごとの停止は「せんせいと おはなししてね」）。開いていれば名乗り（`#c=&n=`）を付けて開く。名乗っていない子は おためしで開く。読めないときは kit が きょう読めた結果を使い、無ければ閉じる（🔒「つうしんが うまく いかないよ」。2026-12-10）。
   体験の入口は サーバの `trial_apps` が返したとき（PRISM で「体験に出す」）だけ、SANMON のカードの下に。**じぶんの きろく・ふくしゅう・単元の一覧には出さない**（`lib/solApps.ts` の `onSol`）。
+- **KOKUGO-CRAFT（`kokugo-craft`・国語のゲーム。2026-12-29）の入口はホーム**（`components/KokugoCard.tsx`・`lib/useKokugo.ts`。学年のえらび方によらない）：**学級で開いている子だけ**。
+  出す条件は「`apps` 表にある」＋「`my_closed_apps` に入っていない（読み終わっている）」。どちらももう読んでいるもの。出すときだけ `sanmon_modes` を読む（`kc_world`・`kc_book`）。
+  せかいが閉じていても（平日モード・番号の停止・通信が切れた）ことばの本が開いていれば押せて、そう書く。体験の入口は `trial_apps` が返したときだけ大きいカードで、学年の一覧には入れない。
 - きょうの ふくしゅう は、サーバの次の日（間をあけて繰り返す）で選び、教科を交互にまぜて並べる（`toDueItems`・`interleaveBySubject`）。はじめの3つを先に出す。
 
 ## 確かめ方
 - `npm run check`（型チェック・ビルド・このアプリの自動チェック・学級ポータルのルール点検）
 - 通信障害・体験の入口の通しの確かめ: `VITE_SUPABASE_URL=https://fake.supabase.co VITE_SUPABASE_PUBLISHABLE_KEY=pk npm run dev` のあと `node scripts/e2e/failclosed.mjs`（Playwright。サーバは route でまねる。写真は `docs/shots/failclosed-*.png`）
+- KOKUGO-CRAFT の入口の通しの確かめ: 同じように `npm run dev` のあと `node scripts/e2e/kokugo.mjs`（`SHOTS=` でフォルダを指定すると写真を撮る）
 - 共通ファイルを kit の版にそろえる: `npx learning-app-kit-platform fix`
 
 <!-- platform:begin（learning-app-kit が配る。手で書きかえない。直すときは kit の platform/CLAUDE.common.md） -->

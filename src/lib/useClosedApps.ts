@@ -25,27 +25,30 @@ export interface ClosedAppsState {
   closed: ReadonlySet<string>;
   /** 読めず、きょうの覚えも無い（closed は「ぜんぶ閉じている」） */
   unavailable: boolean;
+  /** 開け閉めが1回でも分かった（読めた・きょうの覚えがある・読めないと決まった）。まだのあいだの closed は空なので、
+   * 「閉じていないこと」を条件に出すもの（KOKUGO-CRAFT の入口）は これを見る */
+  known: boolean;
   /** 「もういちど ためす」：覚えも やり直しの間も 無視して読む */
   retry: () => void;
 }
 
 export function useClosedAppsState(studentId: string | null): ClosedAppsState {
-  const [state, setState] = useState<{ closed: ReadonlySet<string>; unavailable: boolean }>(() => {
+  const [state, setState] = useState<{ closed: ReadonlySet<string>; unavailable: boolean; studentId: string | null }>(() => {
     const p = studentId ? peekClosedApps(studentId) : null;
-    return { closed: p ?? NONE, unavailable: false };
+    return { closed: p ?? NONE, unavailable: false, studentId: p ? studentId : null };
   });
   const loadRef = useRef<(force?: boolean) => void>(() => {});
 
   useEffect(() => {
-    if (!studentId) { setState({ closed: NONE, unavailable: false }); loadRef.current = () => {}; return; }
+    if (!studentId) { setState({ closed: NONE, unavailable: false, studentId: null }); loadRef.current = () => {}; return; }
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = (force = false) => {
       if (timer) { clearTimeout(timer); timer = undefined; }
       void fetchClosedAppsDetail(portalConfig, studentId, { force }).then((r) => {
         if (!alive) return;
-        if (r.closed) { setState({ closed: r.closed, unavailable: false }); return; }
-        setState({ closed: ALL, unavailable: true });
+        if (r.closed) { setState({ closed: r.closed, unavailable: false, studentId }); return; }
+        setState({ closed: ALL, unavailable: true, studentId });
         timer = setTimeout(() => load(), Math.max(1000, r.retryInMs));
       });
     };
@@ -57,7 +60,7 @@ export function useClosedAppsState(studentId: string | null): ClosedAppsState {
   }, [studentId]);
 
   const retry = useCallback(() => loadRef.current(true), []);
-  return { closed: state.closed, unavailable: state.unavailable, retry };
+  return { closed: state.closed, unavailable: state.unavailable, known: !!studentId && state.studentId === studentId, retry };
 }
 
 export function useClosedApps(studentId: string | null): ReadonlySet<string> {
