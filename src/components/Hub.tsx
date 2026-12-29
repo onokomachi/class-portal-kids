@@ -43,11 +43,13 @@ interface Props {
   mine: React.ReactNode;
   /** SANMON タブの中身（4年を見ているときだけ。ほかの学年は null でタブを出さない） */
   sanmon: React.ReactNode | null;
+  /** KOKUGO-CRAFT の入口（学級で開いている子だけ。ほかは null）。学年の えらび方に よらず ホームに出す */
+  kokugo?: React.ReactNode | null;
 }
 
 export type HubTab = 'home' | 'sanmon' | 'mine';
 
-export function Hub({ student, due, units, closedApps = new Set<string>(), accessUnavailable = false, onRetryAccess, loading, onReload, onJoin, onChangeStudent, tab, onTab, mine, sanmon }: Props) {
+export function Hub({ student, due, units, closedApps = new Set<string>(), accessUnavailable = false, onRetryAccess, loading, onReload, onJoin, onChangeStudent, tab, onTab, mine, sanmon, kokugo = null }: Props) {
   const [moreDue, setMoreDue] = useState(false);
   // SANMON タブの中は緑と金の別の世界なので、背景の動画（SolBackground）は出さない（index.css の .in-sanmon .sol-bg）
   useEffect(() => {
@@ -136,6 +138,8 @@ export function Hub({ student, due, units, closedApps = new Set<string>(), acces
               )}
             </section>
           )}
+
+          {kokugo}
 
           {/* 単元をえらぶ */}
           <section>

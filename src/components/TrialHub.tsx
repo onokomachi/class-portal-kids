@@ -10,10 +10,12 @@
  * 同じ緑と金のカードで出す（2026-11-16 CW-5c。学年の並びには入れない。lib/solApps.ts）。
  * ムシカードバトル（teamcard）も、サーバの trial_apps が返したときだけ、CAT-WARS のカードの下に
  * 虫と森の 黄緑と琥珀のカードで出す（2026-12-12 先生の依頼。学年の並びには入れない。絵は作らず絵文字と CSS）。
+ * KOKUGO-CRAFT（国語のゲーム）も、サーバの trial_apps が返したときだけ、その下に 空色と紫のカードで出す（2026-12-29。学年の並びには入れない）。
  */
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, ExternalLink, Loader2, Sparkles, Swords } from 'lucide-react';
 import { fetchTrialApps, buildTrialUrl, endTrial, retryDelayMs, type TrialAppEntry } from 'learning-app-kit/sync';
+import { KOKUGO_APP_ID } from 'learning-app-kit/kokugo';
 import { portalConfig } from '../lib/portal';
 import { onSol } from '../lib/solApps';
 import { CardTitle, SubjectTag } from './kidsUi';
@@ -42,11 +44,12 @@ export function TrialHub() {
   const sanmon = apps?.find((a) => a.appId === 'sanmon') ?? null;
   const catwars = apps?.find((a) => a.appId === 'catwars') ?? null;
   const teamcard = apps?.find((a) => a.appId === 'teamcard') ?? null;
+  const kokugo = apps?.find((a) => a.appId === KOKUGO_APP_ID) ?? null;
   const byGrade = useMemo(() => {
     const m = new Map<number, TrialAppEntry[]>();
     for (const a of apps ?? []) {
-      // SANMON・CAT-WARS・ムシカードバトルは 上の大きなカードで出す。ほかの「SOL に出さない」アプリは 体験の入口にも出さない（lib/solApps.ts）
-      if (a.appId === 'sanmon' || a.appId === 'catwars' || a.appId === 'teamcard' || !onSol(a.appId)) continue;
+      // SANMON・CAT-WARS・ムシカードバトル・KOKUGO-CRAFT は 上の大きなカードで出す。ほかの「SOL に出さない」アプリは 体験の入口にも出さない（lib/solApps.ts）
+      if (a.appId === 'sanmon' || a.appId === 'catwars' || a.appId === 'teamcard' || a.appId === KOKUGO_APP_ID || !onSol(a.appId)) continue;
       const g = a.grade ?? 0;
       m.set(g, [...(m.get(g) ?? []), a]);
     }
@@ -141,6 +144,28 @@ export function TrialHub() {
               </p>
               <p className="mt-2 text-lg tracking-[0.5em] opacity-80" aria-hidden>🌲🦋🐞🪲🌲</p>
               <span className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 font-black text-base bg-gradient-to-r from-lime-400 to-amber-400 text-black shadow-[0_0_20px_rgba(163,230,53,0.45)]">
+                <span className="whitespace-nowrap">たいけんする</span> <ChevronRight size={20} />
+              </span>
+            </a>
+          </div>
+        )}
+
+        {kokugo && (
+          <div className="theme-kokugo">
+            <a href={buildTrialUrl(kokugo.url)} data-testid="trial-kokugo"
+              className="tap block hud rounded-3xl p-5 relative overflow-hidden" aria-label="KOKUGO-CRAFT を たいけんする">
+              <div className="absolute -right-10 -top-12 w-52 h-52 rounded-full bg-violet-500/20 blur-3xl pointer-events-none" />
+              <div className="flex items-center gap-3">
+                <span className="kokugo-book shrink-0" aria-hidden>📖</span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-black tracking-[0.3em] text-sky-300/80">GAME ・ こくご</p>
+                  <p className="kokugo-word text-2xl sm:text-4xl font-black italic leading-tight whitespace-nowrap">KOKUGO-CRAFT</p>
+                </div>
+              </div>
+              <p className="text-xs text-sky-100/80 mt-2 leading-relaxed">
+                ことばの本で 国語の 問題を といて、ブロックの 世界を ぼうけんしよう。
+              </p>
+              <span className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 font-black text-base bg-gradient-to-r from-sky-400 to-violet-400 text-black shadow-[0_0_20px_rgba(167,139,250,0.45)]">
                 <span className="whitespace-nowrap">たいけんする</span> <ChevronRight size={20} />
               </span>
             </a>

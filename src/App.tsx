@@ -23,6 +23,8 @@ import { useRegisteredApps } from './lib/useRegisteredApps';
 import { Join } from './components/Join';
 import { Hub, type HubTab } from './components/Hub';
 import { SanmonTab } from './components/SanmonTab';
+import { KokugoCard } from './components/KokugoCard';
+import { showKokugoEntry } from './lib/useKokugo';
 import { Mine } from './components/Mine';
 
 /** 学年は端末に覚えさせる。1人1台なので毎回選ばせない。 */
@@ -60,7 +62,7 @@ export default function App() {
   const { rows, loading, reload } = useProgress(student?.studentId ?? null);
   const activity = useActivity(student?.studentId ?? null);
   // 先生がまだ開いていない単元（PRISM の SOL タブ）は、ふくしゅうに出さない・単元の一覧では 🔒
-  const { closed: closedApps, unavailable: accessUnavailable, retry: retryAccess } = useClosedAppsState(student?.studentId ?? null);
+  const { closed: closedApps, unavailable: accessUnavailable, known: accessKnown, retry: retryAccess } = useClosedAppsState(student?.studentId ?? null);
   const due = useMemo(() => toDueItems((rows ?? []).filter((r) => !closedApps.has(r.app_id))), [rows, closedApps]);
   // kit のカタログに まだ載っていない単元は、サーバの apps 表から補う（kit の版が古くても、先生が開いた単元が出る）
   const registeredApps = useRegisteredApps();
@@ -125,6 +127,7 @@ export default function App() {
         closedApps={closedApps}
         accessUnavailable={accessUnavailable}
         onRetryAccess={retryAccess}
+        kokugo={student && showKokugoEntry(registeredApps, closedApps, accessKnown) ? <KokugoCard student={student} /> : null}
         loading={loading || activity.loading}
         onReload={() => { void reload(); void activity.reload(); void totals.reload(); void testRows.reload(); void trialRows.reload(); void sanmon.reload(); }}
         sanmon={grade === 4
