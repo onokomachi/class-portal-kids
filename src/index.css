@@ -1,8 +1,326 @@
 @import "tailwindcss";
 
-:root { color-scheme: light; }
+/**
+ * SOL（子ども用ハブ）の配色 —— ロゴと同じ「夜空に光る わっか」（2026-10〜）。
+ *
+ * 紺に近い黒の地（ロゴの画像の地 #01040b に合わせる）に、水色・むらさき・ミントに光るパネル。
+ * SANMON タブの中（.theme-sanmon）だけは、SANMON:04 と同じ 緑と金のまま（ゲームの世界に入ったと分かるように）。
+ * 読みやすさは削らない: 本文の文字は明るく太く、地との明るさの差を大きく取る（文字 #eaf6ff / #a9b6d6、地 #030a1c 前後）。
+ *
+ * 色の役目は前と同じに固定する:
+ *   水色    … いまやること・すすむ先
+ *   ミント  … つづけたこと（努力）
+ *   きいろ  … できるようになったこと・スタミナ
+ *   ピンク  … ねらうと効くところ（「にがて」とは書かない）
+ *
+ * 部品は明るい配色のクラス（bg-white・bg-sky-50 など）で書いてあるので、下の「暗い世界への置きかえ」で
+ * まとめて読みかえる。新しい部品を足すときも、同じクラスを使えば この世界観になる。
+ */
+@theme {
+  --color-sky1: #22d3ee;
+  --color-sky2: #67e8f9;
+  --color-grass: #2dd4bf;
+  --color-sun: #fbbf24;
+  --color-flame: #f472b6;
+  --color-ink: #eaf6ff;
+  --color-mute: #a9b6d6;
+}
+
+:root { color-scheme: dark; background-color: #01040b; }
+
 body {
   margin: 0;
-  background: #eef4fb;
+  color: var(--color-ink);
   font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  background:
+    radial-gradient(900px 480px at 12% -10%, rgba(34, 211, 238, 0.18) 0%, transparent 60%),
+    radial-gradient(800px 440px at 95% 0%, rgba(168, 85, 247, 0.18) 0%, transparent 60%),
+    radial-gradient(700px 420px at 50% 110%, rgba(45, 212, 191, 0.10) 0%, transparent 60%),
+    linear-gradient(rgba(103, 232, 249, 0.045) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, rgba(103, 232, 249, 0.045) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(180deg, #050d22 0%, #02061a 60%, #01040b 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
 }
+
+/**
+ * 背景の動画（SolBackground。2026-11-07）。画面全体の後ろ・中央・ロゴを切らない。黒地は screen で消える。
+ * body の背景は html に背景色があるため body の箱の中に描かれる。z-index を負にすると body の背景の下に隠れるので、
+ * 動画は z-index:0・中身（#root）は z-index:1 にして、動画を中身の後ろ・body の背景の前に置く。
+ */
+.sol-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: flex; align-items: center; justify-content: center; mix-blend-mode: screen;
+  box-sizing: border-box; transition: padding .8s cubic-bezier(.2, .7, .2, 1); }
+.sol-bg video, .sol-bg img {
+  width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain;
+  /* 動画の四角いふちが見えないように、ふちを丸くぼかす（ロゴは動画の1辺の約8割までに収まっている） */
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 82%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 82%, transparent 100%);
+}
+#root { position: relative; z-index: 1; }
+/* ホーム・体験の入口：動画のロゴの円の中に「SOL」（カードの後ろ。名乗りの画面と SANMON タブでは出さない） */
+.sol-center { position: fixed; inset: 0; z-index: 0; pointer-events: none; box-sizing: border-box; display: grid; place-items: center;
+  --join-s: min(100vw, 100vh); transition: padding .8s cubic-bezier(.2, .7, .2, 1), opacity .6s ease; }
+.on-join .sol-center { opacity: 0; }
+.in-sanmon .sol-center { display: none; }
+/* SANMON タブの中は緑と金の別の世界。動画は出さない */
+.in-sanmon .sol-bg { display: none; }
+
+/**
+ * トップ画面（名乗りの画面。Join.tsx）。動画のロゴを上（横長の画面では左）に寄せて大きく見せ、入力欄を下（右）に置く。
+ * 動画の位置（.sol-bg）と「SOL」の文字（.join-hero）は同じ余白で動かすので、文字は いつもロゴの円の中に入る。
+ * ロゴの円は動画の幅の約42％。文字の大きさは 動画の1辺（--join-s）の約11.5％。
+ */
+.on-join { --join-s: min(100vw, 56vh); }
+.on-join .sol-bg, .on-join .sol-center, .join-hero { padding-bottom: 44vh; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .on-join { --join-s: min(50vw, 100vh); }
+  .on-join .sol-bg, .on-join .sol-center, .join-hero { padding-bottom: 0; padding-right: 50vw; }
+}
+.join-page { position: relative; min-height: 100vh; min-height: 100dvh; }
+.join-hero { position: fixed; inset: 0; box-sizing: border-box; display: grid; place-items: center; pointer-events: none; }
+.sol-title {
+  margin: 0; font-family: "Michroma", system-ui, sans-serif; font-weight: 400; color: #fff;
+  font-size: calc(var(--join-s, 80vw) * 0.102); line-height: 1;
+  letter-spacing: 0.3em; padding-left: 0.3em; /* 右の空きを左にも足して、文字の中心をロゴの中心に合わせる */
+  text-shadow: 0 0 12px rgba(103, 232, 249, 0.95), 0 0 34px rgba(103, 232, 249, 0.55), 0 0 70px rgba(168, 85, 247, 0.6);
+  animation: sol-breathe 4.2s ease-in-out infinite;
+}
+@keyframes sol-breathe {
+  0%, 100% { text-shadow: 0 0 12px rgba(103, 232, 249, 0.85), 0 0 30px rgba(103, 232, 249, 0.45), 0 0 60px rgba(168, 85, 247, 0.5); }
+  50% { text-shadow: 0 0 16px rgba(103, 232, 249, 1), 0 0 42px rgba(103, 232, 249, 0.7), 0 0 90px rgba(168, 85, 247, 0.75); }
+}
+.join-wrap { position: relative; z-index: 1; box-sizing: border-box; min-height: 100vh; min-height: 100dvh;
+  display: flex; align-items: flex-end; justify-content: center; padding: 48vh 20px 20px; }
+@media (min-width: 900px) and (orientation: landscape) {
+  .join-wrap { align-items: center; padding: 28px 28px 28px calc(50vw + 28px); }
+}
+.join-panel {
+  width: 100%; max-width: 24rem; box-sizing: border-box; padding: 22px 22px 16px; border-radius: 28px; position: relative;
+  background: linear-gradient(165deg, rgba(14, 28, 62, 0.62), rgba(5, 10, 30, 0.72));
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.26), 0 0 44px -12px rgba(139, 92, 246, 0.55), 0 30px 60px -30px rgba(0, 0, 0, 0.95);
+}
+/* 上のふちに、ロゴと同じ 水色→むらさき→ピンク の細い光 */
+.join-panel::before {
+  content: ""; position: absolute; top: 0; left: 22px; right: 22px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, #67e8f9 20%, #a78bfa 60%, #f0abfc 85%, transparent);
+  filter: drop-shadow(0 0 6px rgba(167, 139, 250, 0.9));
+}
+.join-lead { margin: 0 0 14px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #b9c8e6; }
+.join-label { display: block; margin-bottom: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: #8fb4d9; }
+.join-input {
+  width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 14px; font-size: 18px; font-weight: 700; color: #eaf6ff;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(103, 232, 249, 0.24); outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.join-input::placeholder { color: rgba(169, 182, 214, 0.5); font-weight: 500; font-size: 15px; }
+.join-input:focus { border-color: #67e8f9; background: rgba(34, 211, 238, 0.08); box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.14), 0 0 26px -6px rgba(34, 211, 238, 0.7); }
+.join-input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+.join-input::-webkit-outer-spin-button, .join-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.join-go {
+  position: relative; overflow: hidden; width: 100%; padding: 14px 0; border: 0; border-radius: 14px; cursor: pointer;
+  font-size: 17px; font-weight: 900; letter-spacing: 0.3em; text-indent: 0.3em; color: #fff;
+  background: linear-gradient(90deg, #06b6d4, #6366f1 55%, #a855f7);
+  box-shadow: 0 0 28px -4px rgba(99, 102, 241, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform .12s ease, box-shadow .2s ease, opacity .2s ease;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.join-go:hover { box-shadow: 0 0 38px -2px rgba(139, 92, 246, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.join-go:active { transform: scale(0.985); }
+.join-go:disabled { opacity: 0.55; }
+/* ボタンの上を、ときどき光が走る */
+.join-go::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: -50%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: join-sheen 4.5s ease-in-out infinite;
+}
+@keyframes join-sheen { 0%, 60% { left: -50%; } 100% { left: 130%; } }
+.join-sub {
+  width: 100%; margin-top: 10px; padding: 12px 0; border-radius: 14px; cursor: pointer; font-size: 13px; font-weight: 800;
+  color: #b9c8e6; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.join-skip { display: block; width: 100%; margin-top: 10px; padding: 6px 0; font-size: 13px; color: #8fa4cb; text-decoration: underline; text-underline-offset: 5px; background: none; border: 0; cursor: pointer; }
+.join-note { margin: 10px 0 0; font-size: 11px; line-height: 1.7; text-align: center; color: #8296bd; }
+.join-err { margin-top: 12px; padding: 9px 12px; border-radius: 12px; font-size: 13px; color: #fecdd3; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(251, 113, 133, 0.4); }
+.join-big { font-family: "Michroma", system-ui, sans-serif; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) {
+  .sol-title { animation: none; }
+  .join-go::after { animation: none; display: none; }
+  .sol-bg, .sol-center { transition: none; }
+}
+
+/* ホーム・体験の入口の上の帯（すりガラス＋ロゴと同じ光のふち） */
+.sol-header {
+  position: sticky; top: 0; z-index: 20;
+  background: linear-gradient(180deg, rgba(4, 9, 28, 0.78), rgba(3, 7, 22, 0.62));
+  -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 10px 28px -18px rgba(139, 92, 246, 0.75);
+}
+.sol-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.55), rgba(167, 139, 250, 0.55), transparent);
+}
+.sol-glow { text-shadow: 0 0 10px rgba(103, 232, 249, 0.8), 0 0 24px rgba(168, 85, 247, 0.45); }
+
+@keyframes splash-float {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.splash-float { animation: splash-float 260ms ease-out both; }
+
+/**
+ * SOL の文字（ロゴの字に近い Michroma・白。2026-10 先生が決めた）。
+ * 字体は「S・O・L」の3文字だけを入れた 1KB のファイルを自分で持つ（public/fonts。外のサイトに読みに行かない＝学校のネットで止まらない）。
+ * Michroma は SIL Open Font License 1.1（自由に使える）。
+ */
+@font-face {
+  font-family: "Michroma";
+  src: url("/fonts/michroma-sol.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+4C, U+4F, U+53;
+}
+.sol-word { font-family: "Michroma", system-ui, sans-serif; color: #fff; letter-spacing: 0.28em; font-weight: 400; }
+
+/** 数字は等幅で。ならんだときに桁がずれない */
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/** 光るふちのパネル（ロゴの わっかと同じ 水色→むらさき） */
+.hud, .card {
+  background: linear-gradient(160deg, rgba(12, 24, 54, 0.92), rgba(4, 9, 26, 0.94));
+  border-radius: 24px;
+  box-shadow:
+    inset 0 0 0 1px rgba(103, 232, 249, 0.26),
+    0 0 22px -6px rgba(139, 92, 246, 0.38),
+    0 12px 30px -18px rgba(0, 0, 0, 0.9);
+}
+
+/** タイトル文字（ロゴと同じ 水色→むらさき→ピンク） */
+.hologram {
+  background: linear-gradient(90deg, #67e8f9, #38bdf8 35%, #a78bfa 70%, #f0abfc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.45));
+}
+
+/* SANMON タブの中は SANMON:04 と同じ 緑と金のまま */
+.theme-sanmon .hud, .theme-sanmon .card {
+  background: linear-gradient(160deg, rgba(8, 32, 25, 0.92), rgba(3, 14, 11, 0.94));
+  box-shadow:
+    inset 0 0 0 1px rgba(52, 211, 153, 0.28),
+    0 0 22px -6px rgba(16, 185, 129, 0.35),
+    0 12px 30px -18px rgba(0, 0, 0, 0.9);
+}
+.theme-sanmon .hologram {
+  background: linear-gradient(90deg, #6ee7b7, #34d399 45%, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.45));
+}
+
+/* CAT-WARS の入口（SANMON タブの中。2026-11-16 CW-5c）：SANMON の緑と金の中で、CAT-WARS の水色の文字（CAT-WARS の画面の .text-hologram に寄せる）。絵は作らず 絵文字 */
+.catwars-word {
+  letter-spacing: 0.04em;
+  background: linear-gradient(90deg, #7dd3fc, #38bdf8 45%, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+}
+.catwars-cat {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-size: 30px; line-height: 1;
+  background: radial-gradient(circle at 50% 40%, rgba(56, 189, 248, 0.28), rgba(3, 14, 11, 0.6));
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45), 0 0 16px -4px rgba(56, 189, 248, 0.5);
+}
+
+/* ムシカードバトルの入口（体験の入口。2026-12-12）：虫と森の 黄緑と琥珀。絵は作らず 絵文字 */
+.theme-teamcard .hud {
+  background: linear-gradient(160deg, rgba(18, 38, 10, 0.94), rgba(30, 18, 4, 0.95));
+  box-shadow:
+    inset 0 0 0 1px rgba(163, 230, 53, 0.32),
+    0 0 22px -6px rgba(132, 204, 22, 0.4),
+    0 12px 30px -18px rgba(0, 0, 0, 0.9);
+}
+.teamcard-word {
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #d9f99d, #a3e635 45%, #fbbf24);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(163, 230, 53, 0.45));
+}
+.teamcard-bug {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-size: 30px; line-height: 1;
+  background: radial-gradient(circle at 50% 40%, rgba(163, 230, 53, 0.28), rgba(20, 14, 3, 0.6));
+  box-shadow: inset 0 0 0 1px rgba(163, 230, 53, 0.45), 0 0 16px -4px rgba(251, 191, 36, 0.5);
+}
+
+/* KOKUGO-CRAFT の入口（ホームと体験の入口。空色と紫） */
+.theme-kokugo .hud {
+  background: linear-gradient(160deg, rgba(10, 28, 52, 0.94), rgba(22, 10, 44, 0.95));
+  box-shadow:
+    inset 0 0 0 1px rgba(167, 139, 250, 0.34),
+    0 0 22px -6px rgba(139, 92, 246, 0.4),
+    0 8px 30px -12px rgba(0, 0, 0, 0.9);
+}
+.kokugo-word {
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #7dd3fc, #a5b4fc 45%, #c4b5fd);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.kokugo-book {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-size: 30px; line-height: 1;
+  background: radial-gradient(circle at 50% 40%, rgba(167, 139, 250, 0.3), rgba(10, 8, 30, 0.6));
+  box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.45), 0 0 16px -4px rgba(56, 189, 248, 0.5);
+}
+
+/** 押せるものは、押した瞬間に少し沈む */
+.tap { transition: transform .12s ease, box-shadow .12s ease, border-color .12s ease; }
+.tap:active { transform: scale(.985); }
+
+/* =====================================================================
+ * 暗い世界への置きかえ（@layer の外に置いて、Tailwind のユーティリティに勝たせる）
+ * ===================================================================== */
+
+/* 白い地 → パネル */
+.bg-white { background-color: rgba(12, 24, 52, 0.94) !important; }
+.bg-white\/80 { background-color: rgba(3, 8, 24, 0.82) !important; }
+.bg-white\/60 { background-color: rgba(3, 8, 24, 0.6) !important; }
+.bg-slate-50 { background-color: rgba(255, 255, 255, 0.04) !important; }
+.bg-slate-100 { background-color: rgba(255, 255, 255, 0.07) !important; }
+
+/* うすい色の地 → その色が うっすら光る地 */
+.bg-sky-50 { background-color: rgba(34, 211, 238, 0.10) !important; }
+.bg-sky-100 { background-color: rgba(34, 211, 238, 0.18) !important; }
+/* 選んでいるタブ・大事なボタン → ロゴの わっかの色 */
+.bg-sky-500 { background-color: #0891b2 !important; background-image: linear-gradient(90deg, #06b6d4, #8b5cf6); box-shadow: 0 0 16px -4px rgba(139, 92, 246, 0.6); }
+.bg-emerald-50 { background-color: rgba(45, 212, 191, 0.10) !important; }
+.bg-emerald-200 { background-color: rgba(45, 212, 191, 0.30) !important; }
+.bg-amber-50, .bg-amber-50\/70 { background-color: rgba(251, 191, 36, 0.10) !important; }
+.bg-rose-50 { background-color: rgba(251, 113, 133, 0.10) !important; }
+.bg-rose-100 { background-color: rgba(251, 113, 133, 0.18) !important; }
+
+/* 濃い文字色 → 暗い地で読める明るさへ */
+.text-slate-800, .text-slate-700 { color: #e6f0ff !important; }
+.text-slate-600, .text-slate-500 { color: #a9b6d6 !important; }
+.text-slate-400, .text-slate-300 { color: #6e7ca3 !important; }
+.text-sky-700, .text-sky-600 { color: #67e8f9 !important; }
+.text-emerald-700, .text-emerald-600 { color: #5eead4 !important; }
+.text-amber-900, .text-amber-800 { color: #fde68a !important; }
+.text-amber-600 { color: #fcd34d !important; }
+.text-rose-700, .text-rose-600 { color: #fda4af !important; }
+
+/* 枠 → うすく光る枠 */
+.ring-slate-100, .ring-slate-200 { --tw-ring-color: rgba(103, 232, 249, 0.18) !important; }
+.ring-sky-100, .ring-sky-200 { --tw-ring-color: rgba(34, 211, 238, 0.38) !important; }
+.ring-emerald-100 { --tw-ring-color: rgba(45, 212, 191, 0.35) !important; }
+.ring-amber-100, .ring-amber-200 { --tw-ring-color: rgba(251, 191, 36, 0.4) !important; }
+.ring-rose-100, .ring-rose-200 { --tw-ring-color: rgba(251, 113, 133, 0.4) !important; }
+.border-slate-100, .border-slate-200 { border-color: rgba(103, 232, 249, 0.18) !important; }
+.border-rose-200 { border-color: rgba(251, 113, 133, 0.4) !important; }
+
+/* 入力欄・選択欄は 文字が読めるように */
+select, input { color: #eaf6ff; }
+select option { color: #0f2540; }

@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "tsc --noEmit",
-    "check": "npm run lint && npm run build"
+    "check": "npm run platform && npm run lint && npm run build",
+    "platform": "learning-app-kit-platform check",
+    "prebuild": "npm run platform"
   },
   "dependencies": {
     "learning-app-kit": "https://github.com/onokomachi/learning-app-kit/archive/e8533a8821bb46ee183e5e0bf94f3b77c8fae0f6.tar.gz",
@@ -24,5 +26,8 @@
     "tailwindcss": "^4.1.14",
     "typescript": "~5.8.2",
     "vite": "^6.2.3"
+  },
+  "learningApp": {
+    "family": "portal"
   }
 }
